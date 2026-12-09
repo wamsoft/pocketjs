@@ -411,6 +411,20 @@ impl Runtime {
         self.ops.core_mut()?.ui.set_physics(physics);
         Ok(())
     }
+    /// Install a host text measurer and line wrapper before boot, as a
+    /// native-text backend does (`Ui::set_text_measure` / `Ui::set_text_wrap`).
+    /// With a measurer installed the core emits TEXT_RUN for text nodes, and
+    /// the host's renderer paints them with the provider that measured them.
+    pub fn set_text_provider(
+        &mut self,
+        measure: Box<dyn Fn(&str, u8, f32, f32) -> (f32, f32)>,
+        wrap: Option<Box<dyn Fn(&str, u8, f32) -> Vec<u32>>>,
+    ) -> Result<(), RuntimeError> {
+        self.configuring()?;
+        self.ops.core_mut()?.ui.set_text_measure(Some(measure));
+        self.ops.core_mut()?.ui.set_text_wrap(wrap);
+        Ok(())
+    }
     pub fn set_native_asset_loading(&mut self, enabled: bool) -> Result<(), RuntimeError> {
         self.configuring()?;
         self.native_assets = enabled;
